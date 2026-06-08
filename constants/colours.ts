@@ -1,0 +1,28 @@
+export const C = {
+  navy:    '#0B1D35',
+  navyLight:'#132845',
+  sky:     '#1D4ED8',
+  skyLight:'#2563EB',
+  bg:      '#F0F4F8',
+  line:    '#E2E8F0',
+  pass:    '#16A34A',
+  warn:    '#D97706',
+  fail:    '#DC2626',
+  brand:   '#D4560A',
+  white:   '#FFFFFF',
+  text:    { primary:'#0F172A', secondary:'#475569', muted:'#94A3B8' },
+  status: {
+    Pending:    { bg:'#F1F5F9', text:'#64748B', dot:'#94A3B8' },
+    Assigned:   { bg:'#EFF6FF', text:'#1D4ED8', dot:'#3B82F6' },
+    Accepted:   { bg:'#EFF6FF', text:'#1D4ED8', dot:'#1D4ED8' },
+    'In Transit':{ bg:'#FFFBEB', text:'#D97706', dot:'#F59E0B' },
+    Completed:  { bg:'#F0FDF4', text:'#16A34A', dot:'#22C55E' },
+    Cancelled:  { bg:'#FEF2F2', text:'#DC2626', dot:'#EF4444' },
+  },
+  type: {
+    Delivery:   { color:'#1D4ED8', bg:'#EFF6FF' },
+    'Pick Up':  { color:'#D97706', bg:'#FFFBEB' },
+    'Set Up':   { color:'#16A34A', bg:'#F0FDF4' },
+    'Tear Down':{ color:'#DC2626', bg:'#FEF2F2' },
+  },
+} as const;

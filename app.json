@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "FieldOps",
+    "slug": "fieldops",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "fieldops",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1D35"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.albertasafety.fieldops",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Required for GPS clock-in and task tracking",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Required for background GPS tracking while on shift",
+        "NSCameraUsageDescription": "Required to take task completion photos",
+        "NSPhotoLibraryUsageDescription": "Required to select completion photos"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#0B1D35"
+      },
+      "package": "com.albertasafety.fieldops",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      ["expo-location", {
+        "locationAlwaysAndWhenInUsePermission": "Allow FieldOps to use your location for GPS tracking while on shift."
+      }],
+      ["expo-camera", {
+        "cameraPermission": "Allow FieldOps to access your camera for task photos."
+      }],
+      ["expo-image-picker", {
+        "photosPermission": "Allow FieldOps to access your photos for task completion."
+      }],
+      ["expo-notifications", {
+        "icon": "./assets/images/notification-icon.png",
+        "color": "#0B1D35"
+      }]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
