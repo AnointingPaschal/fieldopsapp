@@ -98,7 +98,7 @@ export default function TaskReportScreen() {
             </View>
             <View style={{ flexDirection: 'row', backgroundColor: '#6B21A8', paddingVertical: 8, paddingHorizontal: 12 }}>
               {['#','Item','Qty','Notes / Condition'].map((h, i) => (
-                <Text key={h} style={{ flex: i===0?0.3:i===1?2:0.6:i===2?1:0, fontSize: 10, fontFamily:'Inter_700Bold', color:'white', textTransform:'uppercase' }}>{h}</Text>
+                <Text key={h} style={{ flex: i === 0 ? 0.3 : i === 1 ? 2 : i === 2 ? 0.6 : 1, fontSize: 10, fontFamily: 'Inter_700Bold', color: 'white', textTransform: 'uppercase' }}>{h}</Text>
               ))}
             </View>
             {items.map((r: any, i: number) => {

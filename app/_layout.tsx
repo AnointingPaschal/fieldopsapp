@@ -6,16 +6,21 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import '../global.css';
 
-SplashScreen.preventAutoHideAsync();
+// We DO NOT prevent auto-hide anymore. Let the system clear it naturally.
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_900Black });
+  // We request the fonts, but we won't wait for them to finish
+  useFonts({ 
+    Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_900Black 
+  });
 
   useEffect(() => {
-    if (fontsLoaded) SplashScreen.hideAsync();
-  }, [fontsLoaded]);
+    // Force the splash screen to hide instantly when the app opens
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
 
-  if (!fontsLoaded) return null;
+  // Notice there is no "if (!fontsLoaded) return null;" here anymore. 
+  // The app renders instantly no matter what.
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

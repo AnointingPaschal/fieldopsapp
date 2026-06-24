@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
 import { ArrowLeft, Package, RefreshCw, Wrench, Trash2, MapPin, Phone, CheckCircle, Camera, FileText, AlertTriangle, Plus, X, Minus, ClipboardCheck } from 'lucide-react-native';
-import { fetchTask, updateTaskStatus, fetchCurrentUser, completeTaskWithLocation, addTaskUpdate, uploadTaskPhoto, fetchTaskUpdates, saveItemRecovery } from '@/lib/api';
+import { fetchTask, updateTaskStatus, fetchCurrentUser, completeTaskWithLocation, addTaskUpdate, uploadTaskPhoto, fetchTaskUpdates, saveItemRecovery, completeTaskAndRestock } from '@/lib/api';
 import { supabase } from '@/lib/supabase';
 import { StatusBadge } from '@/components/ui/Badge';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -94,6 +94,7 @@ export default function WorkerTaskDetail() {
     if (!task || !user) return;
     setActing(true);
 
+    // 1. Save Discrepancies First
     await saveItemRecovery(recovery.map(r => ({ task_id:task.id, item_id:r.item_id, quantity_assigned:r.assigned, quantity_recovered:r.recovered, quantity_damaged:r.damaged, quantity_missing:r.missing, notes:r.notes||undefined })));
 
     let lat: number|null=null, lng: number|null=null;
@@ -109,10 +110,19 @@ export default function WorkerTaskDetail() {
     }
 
     const hasDiscrep = recovery.some(r => r.damaged > 0 || r.missing > 0);
+    
+    // 2. Add final logs and coordinates before backend locks it
     await completeTaskWithLocation(task.id, user.id, lat, lng, notes || (hasDiscrep ? 'Completed with item discrepancies.' : undefined), urls[0]);
 
     for (let i = 1; i < urls.length; i++) {
       await addTaskUpdate({ task_id:task.id, worker_id:user.id, type:'photo', photo_url:urls[i] });
+    }
+
+    // 3. Trigger Smart Backend Restock
+    const { success } = await completeTaskAndRestock(task.id);
+
+    if (!success) {
+      Alert.alert("Warning", "Task marked complete, but there was an issue updating the global inventory stock.");
     }
 
     setModal(null); setPhotos([]); setNotes([]);
@@ -123,18 +133,29 @@ export default function WorkerTaskDetail() {
     if (photos.length === 0) { Alert.alert('Photo Required','Please take at least one completion photo.'); return; }
     if (!task || !user) return;
     setActing(true);
+    
     let lat: number|null=null, lng: number|null=null;
     try {
       const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       lat = loc.coords.latitude; lng = loc.coords.longitude;
     } catch {}
+    
     const urls: string[] = [];
     for (const p of photos) {
       const url = await uploadTaskPhoto(p.uri, task.id, user.id);
       if (url) urls.push(url);
     }
+    
     await completeTaskWithLocation(task.id, user.id, lat, lng, notes||undefined, urls[0]);
     for (let i = 1; i < urls.length; i++) await addTaskUpdate({ task_id:task.id, worker_id:user.id, type:'photo', photo_url:urls[i] });
+    
+    // Trigger Smart Backend Restock
+    const { success } = await completeTaskAndRestock(task.id);
+    
+    if (!success) {
+      Alert.alert("Warning", "Task marked complete, but there was an issue updating the global inventory stock.");
+    }
+
     setModal(null); setPhotos([]); setNotes('');
     load(); setActing(false);
   };

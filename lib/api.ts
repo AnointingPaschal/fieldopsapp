@@ -261,3 +261,53 @@ export async function saveReportSchedule(payload: { frequency_value: number; fre
 }
 
 export const COMPANY_KEYS = ['company_name','company_tagline','company_address','company_phone','company_email','company_website','company_logo_url'];
+
+// ─── Smart Restock ───────────────────────────────────────────
+export async function completeTaskAndRestock(taskId: string) {
+  try {
+    const { data: assignedItems, error: itemsError } = await supabase
+      .from('task_items')
+      .select('item_id, quantity')
+      .eq('task_id', taskId);
+
+    if (itemsError) throw itemsError;
+
+    const { data: discrepancies, error: discError } = await supabase
+      .from('task_item_recovery')
+      .select('item_id')
+      .eq('task_id', taskId)
+      .or('quantity_damaged.gt.0,quantity_missing.gt.0');
+
+    if (discError) throw discError;
+
+    const itemsWithDiscrepancies = new Set(discrepancies?.map(d => d.item_id));
+    const cleanItems = assignedItems?.filter(item => !itemsWithDiscrepancies.has(item.item_id)) || [];
+
+    for (const item of cleanItems) {
+      const { data: currentInv } = await supabase
+        .from('inventory_items')
+        .select('available_stock')
+        .eq('id', item.item_id)
+        .single();
+
+      if (currentInv) {
+        await supabase
+          .from('inventory_items')
+          .update({ available_stock: currentInv.available_stock + item.quantity })
+          .eq('id', item.item_id);
+      }
+    }
+
+    const { error: updateError } = await supabase
+      .from('tasks')
+      .update({ status: 'Completed', completed_at: new Date().toISOString() })
+      .eq('id', taskId);
+
+    if (updateError) throw updateError;
+
+    return { success: true, error: null };
+  } catch (error) {
+    console.error('Error completing task and restocking:', error);
+    return { success: false, error };
+  }
+}
